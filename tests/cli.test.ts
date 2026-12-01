@@ -77,3 +77,23 @@ test("a readable --context file is accepted", () => {
   assert.equal(result.status, 1, `stderr: ${result.stderr}`);
   assert.match(result.stderr, /Unknown frame pack "nope"/);
 });
+
+test("a mistyped flag exits 1 instead of joining the problem text", () => {
+  assertOneLineError(cli("design a cache", "--top4"), /^Error: unknown flag "--top4"/);
+});
+
+test("a misspelled flag with a value exits 1 instead of joining the problem text", () => {
+  assertOneLineError(cli("design a cache", "--frame", "6"), /^Error: unknown flag "--frame"/);
+});
+
+test("--flag=value, which the parser does not support, exits 1", () => {
+  assertOneLineError(cli("design a cache", "--top=4"), /^Error: unknown flag "--top=4"/);
+});
+
+test("a quoted problem that starts with a dash is still accepted", () => {
+  // Gets past argument parsing, then stops at the unknown pack before any LLM call.
+  const result = cli("-v prints nothing, why?", "--pack", "nope");
+
+  assert.equal(result.status, 1, `stderr: ${result.stderr}`);
+  assert.match(result.stderr, /Unknown frame pack "nope"/);
+});
