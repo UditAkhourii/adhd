@@ -107,6 +107,14 @@ function parse(argv: string[]): Flags {
         printHelp();
         process.exit(0);
       default:
+        // A lone flag-shaped token that matched no case is a typo (--top4,
+        // --frame 6). Joined into the problem it reaches the model while the
+        // flag's default is silently used. A quoted problem has spaces, so a
+        // problem that merely starts with "-" still gets through.
+        if (/^--?[A-Za-z][\w-]*(=.*)?$/.test(a)) {
+          console.error(`Error: unknown flag "${a}" (see --help)`);
+          process.exit(1);
+        }
         rest.push(a);
     }
   }
